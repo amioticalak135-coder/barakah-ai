@@ -1,21 +1,199 @@
-import express from 'express';
-import { timingSafeEqual } from 'node:crypto';
-const app=express();
-app.disable('x-powered-by');
-app.use(express.json({limit:'16kb'}));
-const secret=process.env.ADMIN_PASSWORD;
-function equal(a,b){const x=Buffer.from(a),y=Buffer.from(b);return x.length===y.length&&timingSafeEqual(x,y);}
-app.use((req,res,next)=>{
- if(!secret)return res.status(503).send('Set ADMIN_PASSWORD in Render Environment first.');
- const auth=req.headers.authorization||'';
- let pass='';try{if(auth.startsWith('Basic '))pass=Buffer.from(auth.slice(6),'base64').toString().split(':').slice(1).join(':');}catch{}
- if(!equal(pass,secret)){res.set('WWW-Authenticate','Basic realm="BARAKAH"');return res.status(401).send('Login required');}next();
+const express = require('express');
+const cors = require('cors');
+const path = require('path');
+
+const app = express();
+const PORT = process.env.PORT || 3000;
+const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || 'barakah1234';
+
+app.use(cors());
+app.use(express.json());
+app.use(express.static(path.join(__dirname, 'public')));
+
+// ইন-মেমোরি ডাটাবেস (ব্যাকআপ ও এক্সপোর্ট সুবিধাসহ)
+let db = {
+  products: [],
+  orders: [],
+  settings: {
+    defaultProfit: 200,
+    insideDhakaDelivery: 60,
+    outsideDhakaDelivery: 120,
+    fraudApiKey: process.env.FRAUD_API_KEY || ''
+  }
+};
+
+// নিরাপত্তা ও লগইন চেক মিডলওয়্যার
+const checkAuth = (req, res, next) => {
+  const pass = req.headers['x-admin-password'];
+  if (pass === ADMIN_PASSWORD) {
+    next();
+  } else {
+    res.status(401).json({ error: 'অনুমোদিত পাসওয়ার্ড দিন (Unauthorized)' });
+  }
+};
+
+// লগইন যাচাই
+app.post('/api/login', (req, res) => {
+  const { password } = req.body;
+  if (password === ADMIN_PASSWORD) {
+    res.json({ success: true, settings: db.settings });
+  } else {
+    res.status(401).json({ success: false, message: 'ভুল পাসওয়ার্ড!' });
+  }
 });
-app.use(express.static('public'));
-app.post('/api/price',(req,res)=>{const cost=Number(req.body?.cost);if(!Number.isFinite(cost)||cost<0||cost>1000000)return res.status(400).json({error:'Invalid cost'});res.json({cost,price:cost+200,profit:200});});
-app.post('/api/chat',async(req,res)=>{
- const message=req.body?.message;if(typeof message!=='string'||!message.trim()||message.length>3000)return res.status(400).json({error:'বার্তা লিখুন (সর্বোচ্চ ৩০০০ অক্ষর)।'});
- if(!process.env.OPENAI_API_KEY)return res.status(503).json({error:'AI API যুক্ত নেই। এটি চালু করতে আলাদা API key ও সম্ভাব্য খরচ লাগবে।'});
- try{const r=await fetch('https://api.openai.com/v1/responses',{method:'POST',headers:{Authorization:`Bearer ${process.env.OPENAI_API_KEY}`,'Content-Type':'application/json'},body:JSON.stringify({model:process.env.OPENAI_MODEL||'gpt-4.1-mini',instructions:'You are BARAKAH business assistant. Reply in Bengali. Supplier cost plus 200 BDT is selling price. Never claim to send orders or messages; no integrations exist. Do not request customer secrets.',input:message,max_output_tokens:500})});const d=await r.json();if(!r.ok)return res.status(502).json({error:'AI API অনুরোধ ব্যর্থ। API সেটিংস ও বিলিং পরীক্ষা করুন।'});const reply=(d.output||[]).flatMap(x=>x.content||[]).filter(x=>x.type==='output_text').map(x=>x.text).join('\n');res.json({reply:reply||'উত্তর পাওয়া যায়নি।'});}catch{res.status(502).json({error:'AI সংযোগ ব্যর্থ।'});}
+
+// ড্যাশবোর্ড ও রিপোর্ট ডাটা
+app.get('/api/dashboard', checkAuth, (req, res) => {
+  const totalSales = db.orders
+    .filter(o => o.status !== 'Cancelled')
+    .reduce((sum, o) => sum + Number(o.totalPrice || 0), 0);
+  
+  const totalProfit = db.orders
+    .filter(o => o.status === 'Confirmed' || o.status === 'Delivered')
+    .reduce((sum, o) => sum + Number(o.profit || 0), 0);
+
+  const cancelledLoss = db.orders
+    .filter(o => o.status === 'Cancelled')
+    .reduce((sum, o) => sum + Number(o.deliveryCharge || 0), 0);
+
+  res.json({
+    totalProducts: db.products.length,
+    totalOrders: db.orders.length,
+    pendingOrders: db.orders.filter(o => o.status === 'Pending').length,
+    confirmedOrders: db.orders.filter(o => o.status === 'Confirmed').length,
+    totalSales,
+    totalProfit,
+    cancelledLoss,
+    settings: db.settings
+  });
 });
-app.listen(process.env.PORT||3000,'0.0.0.0');
+
+// পণ্য যোগ ও দেখা (ডিফল্ট ২০০ টাকা লাভসহ)
+app.get('/api/products', checkAuth, (req, res) => {
+  res.json(db.products);
+});
+
+app.post('/api/products', checkAuth, (req, res) => {
+  const { name, code, supplierPrice, customProfit, sizes, colors, stock, image } = req.body;
+  const profit = customProfit !== undefined && customProfit !== '' ? Number(customProfit) : db.settings.defaultProfit;
+  const sellingPrice = Number(supplierPrice) + profit;
+
+  const newProduct = {
+    id: Date.now().toString(),
+    name,
+    code: code || 'BRK-' + Math.floor(1000 + Math.random() * 9000),
+    supplierPrice: Number(supplierPrice),
+    profit,
+    sellingPrice,
+    sizes: sizes || 'Free Size',
+    colors: colors || 'Standard',
+    stock: Number(stock || 10),
+    image: image || '',
+    createdAt: new Date().toISOString()
+  };
+
+  db.products.unshift(newProduct);
+  res.json({ success: true, product: newProduct });
+});
+
+// অর্ডার সংগ্রহ ও ডুপ্লিকেট চেক
+app.get('/api/orders', checkAuth, (req, res) => {
+  res.json(db.orders);
+});
+
+app.post('/api/orders', checkAuth, (req, res) => {
+  const { customerName, phone, address, productName, size, color, quantity, supplierPrice, customProfit, deliveryCharge } = req.body;
+  
+  // ডুপ্লিকেট অর্ডার চেক (একই ফোন নম্বর ও পণ্য আগে আছে কি না)
+  const isDuplicate = db.orders.some(o => o.phone === phone && o.productName === productName && o.status !== 'Cancelled');
+
+  const qty = Number(quantity || 1);
+  const profitPerItem = customProfit !== undefined && customProfit !== '' ? Number(customProfit) : db.settings.defaultProfit;
+  const totalProfit = profitPerItem * qty;
+  const productTotal = (Number(supplierPrice) + profitPerItem) * qty;
+  const delivery = Number(deliveryCharge || 0);
+  const totalPrice = productTotal + delivery;
+
+  const newOrder = {
+    id: 'ORD-' + Math.floor(10000 + Math.random() * 90000),
+    customerName,
+    phone,
+    address,
+    productName,
+    size: size || 'N/A',
+    color: color || 'N/A',
+    quantity: qty,
+    supplierPrice: Number(supplierPrice),
+    profit: totalProfit,
+    deliveryCharge: delivery,
+    totalPrice,
+    status: 'Pending', // মালিক অনুমোদন না দেওয়া পর্যন্ত Pending থাকবে
+    isDuplicate,
+    createdAt: new Date().toLocaleString('bn-BD')
+  };
+
+  db.orders.unshift(newOrder);
+  res.json({ success: true, order: newOrder, isDuplicate });
+});
+
+// অর্ডার স্ট্যাটাস পরিবর্তন (মালিকের অনুমোদন)
+app.put('/api/orders/:id', checkAuth, (req, res) => {
+  const { status } = req.body;
+  const order = db.orders.find(o => o.id === req.params.id);
+  if (order) {
+    order.status = status;
+    res.json({ success: true, order });
+  } else {
+    res.status(404).json({ error: 'অর্ডার পাওয়া যায়নি' });
+  }
+});
+
+// ১৬. কাস্টমার স্ক্যাম ও ফ্রড চেকার API
+app.post('/api/fraud-check', checkAuth, async (req, res) => {
+  const { phone } = req.body;
+  
+  // ১. নিজস্ব ডাটাবেস চেক
+  const localOrders = db.orders.filter(o => o.phone === phone);
+  const localDelivered = localOrders.filter(o => o.status === 'Delivered' || o.status === 'Confirmed').length;
+  const localCancelled = localOrders.filter(o => o.status === 'Cancelled').length;
+
+  // ২. এক্সটার্নাল কুরিয়ার API থাকলে তা কল করা
+  if (db.settings.fraudApiKey) {
+    try {
+      const response = await fetch(`https://bdcourier.com{phone}`, {
+        method: 'POST',
+        headers: { 'Authorization': `Bearer ${db.settings.fraudApiKey}` }
+      });
+      const data = await response.json();
+      return res.json({ source: 'courier_api', data, local: { total: localOrders.length, delivered: localDelivered, cancelled: localCancelled } });
+    } catch (err) {
+      // API কাজ না করলে লোকাল ডাটা দেখাবে
+    }
+  }
+
+  // API Key না থাকলে লোকাল ডাটা ও স্ট্যাটাস রিটার্ন করা
+  res.json({
+    source: 'local',
+    phone,
+    local: {
+      total: localOrders.length,
+      delivered: localDelivered,
+      cancelled: localCancelled
+    },
+    message: db.settings.fraudApiKey ? 'কুরিয়ার ডাটা পাওয়া গেছে' : 'Settings-এ Fraud API Key যোগ করলে সারা দেশের কুরিয়ার হিস্ট্রি দেখাবে।'
+  });
+});
+
+// সেটিংস আপডেট ও ডাটা ব্যাকআপ
+app.post('/api/settings', checkAuth, (req, res) => {
+  db.settings = { ...db.settings, ...req.body };
+  res.json({ success: true, settings: db.settings });
+});
+
+app.get('/api/backup', checkAuth, (req, res) => {
+  res.json(db);
+});
+
+app.listen(PORT, () => {
+  console.log(`BARAKAH AI Server running on port ${PORT}`);
+});
