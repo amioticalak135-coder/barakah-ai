@@ -51,7 +51,8 @@ app.get('/api/dashboard', checkAuth, (req, res) => {
 
 async function fetchFromShopBazar() {
   try {
-    const res = await fetch('https://shopbazarbd.com');
+    const storeUrl = ['https://', 'shopbazarbd.com', '/wp-json/wc/store/products?per_page=5'].join('');
+    const res = await fetch(storeUrl);
     if (res.ok) {
       const items = await res.json();
       if (Array.isArray(items) && items.length > 0) {
@@ -129,21 +130,23 @@ app.put('/api/orders/:id', checkAuth, (req, res) => {
 
 app.post('/api/ai-chat', checkAuth, async (req, res) => {
   const { prompt } = req.body;
-  const apiKey = db.settings.geminiApiKey;
+  const apiKey = (db.settings.geminiApiKey || '').trim();
   if (!apiKey) return res.json({ reply: 'অনুগ্রহ করে আগে সেটিংস (Settings) পেজে আপনার Google Gemini API Key বসিয়ে সেভ করুন।' });
 
   try {
+    const geminiUrl = ['https://', 'googleapis.com', '/v1beta/models/gemini-2.5-flash:generateContent?key=', apiKey].join('');
     const systemPrompt = `তুমি BARAKAH AI — একটি ইসলামিক ও প্রিমিয়াম বাংলাদেশি ড্রপশিপিং ব্যবসার ব্যক্তিগত সহকারী। প্রতিটি পণ্যে ডিফল্ট ২০০ টাকা লাভ যোগ হয়। কাস্টমারের মেসেজের উত্তর, ফেসবুক পোস্টের ক্যাপশন-হ্যাশট্যাগ ও ব্যবসার পরামর্শ সুন্দর বাংলায় দাও। প্রশ্ন: ${prompt}`;
-    const response = await fetch(`https://googleapis.com{apiKey}`, {
+    const response = await fetch(geminiUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ contents: [{ parts: [{ text: systemPrompt }] }] })
     });
     const data = await response.json();
-    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'AI থেকে উত্তর পাওয়া যায়নি, API Key যাচাই করুন।';
+    if (data.error) return res.json({ reply: 'গুগল এআই এরর: ' + data.error.message });
+    const reply = data?.candidates?.[0]?.content?.parts?.[0]?.text || 'AI থেকে উত্তর পাওয়া যায়নি।';
     res.json({ reply });
   } catch (err) {
-    res.json({ reply: 'AI সার্ভারের সাথে সংযোগ হতে সমস্যা হয়েছে।' });
+    res.json({ reply: 'সংযোগ এরর: ' + err.message });
   }
 });
 
@@ -172,12 +175,13 @@ app.get('/api/auto-730', async (req, res) => {
 
   if (!targetProduct) return res.json({ status: 'No products found' });
 
-  const apiKey = db.settings.geminiApiKey;
+  const apiKey = (db.settings.geminiApiKey || '').trim();
   let caption = `✨ নতুন কালেকশন: ${targetProduct.name}\n💰 মূল্য: মাত্র ৳${targetProduct.sellingPrice}\n📦 অর্ডার করতে ইনবক্স করুন!\n#BARAKAH #OnlineShoppingBD`;
 
   if (apiKey) {
     try {
-      const response = await fetch(`https://googleapis.com{apiKey}`, {
+      const geminiUrl = ['https://', 'googleapis.com', '/v1beta/models/gemini-2.5-flash:generateContent?key=', apiKey].join('');
+      const response = await fetch(geminiUrl, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ contents: [{ parts: [{ text: `বাংলাদেশের প্রিমিয়াম অনলাইন শপ BARAKAH-এর জন্য "${targetProduct.name}" (মূল্য: ${targetProduct.sellingPrice} টাকা) পণ্যটির জন্য একটি আকর্ষণীয় ফেসবুক পোস্ট, অফার ও হ্যাশট্যাগ বাংলায় লিখে দাও।` }] }] })
@@ -218,7 +222,8 @@ app.post('/api/fraud-check', checkAuth, async (req, res) => {
 
   if (db.settings.fraudApiKey) {
     try {
-      const response = await fetch(`https://bdcourier.com{phone}`, {
+      const courierUrl = ['https://', 'bdcourier.com', '/api/courier-check?phone=', phone].join('');
+      const response = await fetch(courierUrl, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${db.settings.fraudApiKey}` }
       });
