@@ -51,15 +51,13 @@ app.get('/api/dashboard', checkAuth, (req, res) => {
 
 async function callGeminiAI(apiKey, promptText) {
   const cleanKey = (apiKey || '').trim();
-  const baseUrl = ['https://', 'googleapis.com', '/v1beta/models/gemini-2.0-flash:generateContent'].join('');
-  const url = cleanKey.startsWith('AIza') ? `${baseUrl}?key=${cleanKey}` : baseUrl;
-  const headers = { 'Content-Type': 'application/json' };
-  if (!cleanKey.startsWith('AIza')) {
-    headers['x-goog-api-key'] = cleanKey;
-  }
-  const response = await fetch(url, {
+  const baseUrl = ['https://', 'generativelanguage.googleapis.com', '/v1beta/models/gemini-2.5-flash:generateContent'].join('');
+  const response = await fetch(baseUrl, {
     method: 'POST',
-    headers,
+    headers: {
+      'Content-Type': 'application/json',
+      'x-goog-api-key': cleanKey
+    },
     body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
   });
   const rawText = await response.text();
