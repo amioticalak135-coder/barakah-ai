@@ -3,130 +3,62 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>BARAKAH AI — বিজনেস ম্যানেজার</title>
+  <title>BARAKAH AI — বিজনেস ম্যানেজার v2</title>
   <style>
     :root {
-      --navy: #0a192f;
-      --navy-light: #112240;
-      --navy-card: #172a45;
-      --gold: #d4af37;
-      --gold-light: #f3d060;
-      --text: #e6f1ff;
-      --text-muted: #8892b0;
-      --green: #10b981;
-      --red: #ef4444;
+      --navy: #0a192f; --navy-light: #112240; --navy-card: #172a45;
+      --gold: #d4af37; --gold-light: #f3d060; --text: #e6f1ff;
+      --text-muted: #8892b0; --green: #10b981; --red: #ef4444;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-    body { background-color: var(--navy); color: var(--text); padding-bottom: 80px; }
-    
-    /* Header */
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, sans-serif; }
+    body { background-color: var(--navy); color: var(--text); padding-bottom: 85px; }
     header {
       background: linear-gradient(135deg, var(--navy-light), #061020);
-      padding: 16px 20px;
-      border-bottom: 1px solid rgba(212, 175, 55, 0.3);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      position: sticky;
-      top: 0;
-      z-index: 100;
+      padding: 14px 18px; border-bottom: 1px solid rgba(212, 175, 55, 0.3);
+      display: flex; justify-content: space-between; align-items: center;
+      position: sticky; top: 0; z-index: 100;
     }
     .brand { display: flex; align-items: center; gap: 10px; }
-    .brand-icon { font-size: 24px; color: var(--gold); }
-    .brand h1 { font-size: 20px; color: var(--gold); letter-spacing: 1px; }
+    .brand h1 { font-size: 19px; color: var(--gold); }
     .brand p { font-size: 11px; color: var(--text-muted); }
-
-    /* Container & Cards */
-    .container { padding: 16px; max-width: 600px; margin: auto; }
+    .container { padding: 14px; max-width: 600px; margin: auto; }
     .card {
-      background: var(--navy-card);
-      border: 1px solid rgba(212, 175, 55, 0.2);
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 16px;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+      background: var(--navy-card); border: 1px solid rgba(212, 175, 55, 0.2);
+      border-radius: 12px; padding: 15px; margin-bottom: 15px;
     }
-    .card h2 { color: var(--gold); font-size: 17px; margin-bottom: 12px; border-bottom: 1px solid rgba(212,175,55,0.15); padding-bottom: 8px; }
-
-    /* Grid Stats */
-    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 16px; }
-    .stat-box { background: var(--navy-light); padding: 14px; border-radius: 10px; border-left: 3px solid var(--gold); }
+    .card h2 { color: var(--gold); font-size: 16px; margin-bottom: 10px; border-bottom: 1px solid rgba(212,175,55,0.15); padding-bottom: 6px; }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .stat-box { background: var(--navy-light); padding: 12px; border-radius: 10px; border-left: 3px solid var(--gold); }
     .stat-box span { font-size: 12px; color: var(--text-muted); display: block; }
-    .stat-box strong { font-size: 20px; color: var(--gold-light); margin-top: 4px; display: block; }
-
-    /* Inputs & Buttons */
-    label { display: block; font-size: 13px; color: var(--text-muted); margin-bottom: 5px; margin-top: 10px; }
+    .stat-box strong { font-size: 19px; color: var(--gold-light); margin-top: 4px; display: block; }
+    label { display: block; font-size: 12px; color: var(--text-muted); margin-bottom: 4px; margin-top: 10px; }
     input, select, textarea {
-      width: 100%;
-      padding: 11px 12px;
-      border-radius: 8px;
-      border: 1px solid rgba(212, 175, 55, 0.3);
-      background: var(--navy);
-      color: var(--text);
-      font-size: 14px;
+      width: 100%; padding: 10px; border-radius: 8px;
+      border: 1px solid rgba(212, 175, 55, 0.3); background: var(--navy);
+      color: var(--text); font-size: 14px;
     }
-    input:focus, select:focus { outline: none; border-color: var(--gold); }
     .btn {
-      width: 100%;
-      padding: 12px;
-      margin-top: 14px;
-      border: none;
-      border-radius: 8px;
+      width: 100%; padding: 11px; margin-top: 12px; border: none; border-radius: 8px;
       background: linear-gradient(135deg, var(--gold), #b59224);
-      color: #061020;
-      font-weight: bold;
-      font-size: 15px;
-      cursor: pointer;
+      color: #061020; font-weight: bold; font-size: 14px; cursor: pointer;
     }
-    .btn-sm { padding: 6px 12px; font-size: 12px; width: auto; margin-top: 6px; border-radius: 6px; }
+    .btn-sm { padding: 6px 10px; font-size: 12px; width: auto; margin-top: 6px; border-radius: 6px; }
     .btn-green { background: var(--green); color: white; }
     .btn-red { background: var(--red); color: white; }
-
-    /* List Items */
-    .item-row {
-      background: var(--navy-light);
-      padding: 12px;
-      border-radius: 8px;
-      margin-bottom: 10px;
-      border: 1px solid rgba(255,255,255,0.05);
-    }
-    .badge { padding: 3px 8px; border-radius: 12px; font-size: 11px; font-weight: bold; }
-    .badge-pending { background: rgba(212,175,55,0.2); color: var(--gold); }
-    .badge-confirmed { background: rgba(16,185,129,0.2); color: var(--green); }
-    .badge-cancelled { background: rgba(239,68,68,0.2); color: var(--red); }
-
-    /* Bottom Navigation */
+    .item-row { background: var(--navy-light); padding: 11px; border-radius: 8px; margin-bottom: 9px; }
     .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      background: var(--navy-light);
-      border-top: 1px solid rgba(212,175,55,0.3);
-      display: flex;
-      justify-content: space-around;
-      padding: 8px 4px;
-      z-index: 200;
+      position: fixed; bottom: 0; left: 0; right: 0; background: var(--navy-light);
+      border-top: 1px solid rgba(212,175,55,0.3); display: flex;
+      justify-content: space-around; padding: 8px 2px; z-index: 200;
     }
     .nav-btn {
-      background: none;
-      border: none;
-      color: var(--text-muted);
-      font-size: 11px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      cursor: pointer;
+      background: none; border: none; color: var(--text-muted); font-size: 10px;
+      display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer;
     }
     .nav-btn.active { color: var(--gold); font-weight: bold; }
-    .nav-btn span.icon { font-size: 18px; }
-
-    /* Sections */
+    .nav-btn span.icon { font-size: 17px; }
     .tab-section { display: none; }
     .tab-section.active { display: block; }
-
-    /* Login Overlay */
     #login-screen {
       position: fixed; inset: 0; background: var(--navy); z-index: 999;
       display: flex; align-items: center; justify-content: center; padding: 20px;
@@ -135,33 +67,28 @@
 </head>
 <body>
 
-<!-- নিরাপত্তা লগইন স্ক্রিন -->
 <div id="login-screen">
   <div class="card" style="width: 100%; max-width: 380px; text-align: center;">
-    <div style="font-size: 40px; color: var(--gold); margin-bottom: 8px;">☪</div>
+    <div style="font-size: 38px; color: var(--gold); margin-bottom: 6px;">☪</div>
     <h2 style="border:none; margin-bottom: 4px;">BARAKAH AI</h2>
-    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 16px;">ড্রপশিপিং বিজনেস ম্যানেজার — মালিকের লগইন</p>
+    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">ড্রপশিপিং বিজনেস ম্যানেজার</p>
     <input type="password" id="admin-pass" placeholder="গোপন পাসওয়ার্ড লিখুন">
     <button class="btn" onclick="login()">প্রবেশ করুন</button>
-    <p id="login-error" style="color: var(--red); font-size: 12px; margin-top: 10px;"></p>
+    <p id="login-error" style="color: var(--red); font-size: 12px; margin-top: 8px;"></p>
   </div>
 </div>
 
-<!-- হেডার -->
 <header>
   <div class="brand">
-    <span class="brand-icon">☪</span>
-    <div>
-      <h1>BARAKAH AI</h1>
-      <p>More Than a Store, A Blessing!</p>
-    </div>
+    <span style="font-size:22px; color:var(--gold);">☪</span>
+    <div><h1>BARAKAH AI</h1><p>সন্ধ্যা ৭:৩০ অটোমেশন সক্রিয়</p></div>
   </div>
   <button class="btn btn-sm" style="margin:0;" onclick="downloadBackup()">ব্যাকআপ</button>
 </header>
 
 <div class="container">
 
-  <!-- ১. ড্যাশবোর্ড ও দৈনিক রিপোর্ট -->
+  <!-- ১. ড্যাশবোর্ড -->
   <div id="tab-dashboard" class="tab-section active">
     <div class="stats-grid">
       <div class="stat-box"><span>মোট অর্ডার</span><strong id="stat-orders">0</strong></div>
@@ -171,210 +98,180 @@
     </div>
 
     <div class="card">
-      <h2>দ্রুত মূল্য ও লাভ ক্যালকুলেটর (ডিফল্ট +২০০৳)</h2>
-      <label>সাপ্লায়ারের মূল দাম (টাকা)</label>
+      <h2>⚡ সন্ধ্যা ৭:৩০-এর অটোমেশন টেস্ট ও স্ট্যাটাস</h2>
+      <p style="font-size: 12px; color: var(--text-muted);">প্রতিদিন সন্ধ্যা ৭:৩০-এ Shop Bazar BD থেকে পণ্য নিয়ে +২০০৳ লাভ যোগ করে ওয়েবসাইট ও ফেসবুকে পাঠাবে।</p>
+      <button class="btn" onclick="runAutoNow()">এখনই অটো-পোস্ট ও পণ্য সংগ্রহ টেস্ট করুন</button>
+      <div id="auto-status" style="margin-top: 10px; font-size: 13px;"></div>
+    </div>
+
+    <div class="card">
+      <h2>দ্রুত মূল্য ক্যালকুলেটর (+২০০৳ লাভ)</h2>
+      <label>সাপ্লায়ারের দাম (টাকা)</label>
       <input type="number" id="calc-cost" placeholder="যেমন: 550" oninput="calculateQuickPrice()">
-      <label>আপনার লাভ (ডিফল্ট ২০০ টাকা)</label>
+      <label>লাভ (ডিফল্ট ২০০৳)</label>
       <input type="number" id="calc-profit" value="200" oninput="calculateQuickPrice()">
       <label>ডেলিভারি চার্জ</label>
       <select id="calc-delivery" onchange="calculateQuickPrice()">
-        <option value="0">ডেলিভারি চার্জ ছাড়া (০৳)</option>
+        <option value="0">ডেলিভারি ছাড়া (০৳)</option>
         <option value="60">ঢাকার ভেতরে (৬০৳)</option>
         <option value="120">ঢাকার বাইরে (১২০৳)</option>
       </select>
-      <div style="margin-top: 14px; padding: 12px; background: var(--navy); border-radius: 8px; border: 1px solid var(--gold);">
-        <p style="font-size: 13px; color: var(--text-muted);">কাস্টমারের বিক্রয়মূল্য:</p>
-        <h3 id="calc-result" style="color: var(--gold); font-size: 22px;">৳ 200</h3>
+      <div style="margin-top: 12px; padding: 10px; background: var(--navy); border-radius: 8px; border: 1px solid var(--gold);">
+        <span style="font-size: 12px; color: var(--text-muted);">বিক্রয়মূল্য:</span>
+        <h3 id="calc-result" style="color: var(--gold); font-size: 20px;">৳ 200</h3>
       </div>
     </div>
   </div>
 
-  <!-- ২. পণ্য পরিচালনা (Products) -->
+  <!-- ২. বাংলা AI সহকারী -->
+  <div id="tab-ai" class="tab-section">
+    <div class="card">
+      <h2>🤖 ব্যক্তিগত বাংলা AI সহকারী</h2>
+      <p style="font-size: 12px; color: var(--text-muted);">কাস্টমারের মেসেজের উত্তর, ফেসবুক পোস্ট বা ব্যবসার যেকোনো সাহায্য চান:</p>
+      <textarea id="ai-prompt" rows="3" placeholder="যেমন: প্রিমিয়াম পাঞ্জাবির জন্য একটা সুন্দর ফেসবুক পোস্ট লিখে দাও..."></textarea>
+      <button class="btn" onclick="askAI()">AI-কে জিজ্ঞাসা করুন</button>
+      <div id="ai-reply" style="margin-top: 12px; padding: 12px; background: var(--navy); border-radius: 8px; font-size: 13px; white-space: pre-wrap; display:none;"></div>
+    </div>
+    <div class="card">
+      <h2>📅 অটো-তৈরি হওয়া ফেসবুক পোস্টসমূহ</h2>
+      <div id="auto-post-list">এখনো কোনো অটো-পোস্ট তৈরি হয়নি।</div>
+    </div>
+  </div>
+
+  <!-- ৩. পণ্য -->
   <div id="tab-products" class="tab-section">
     <div class="card">
       <h2>নতুন পণ্য যোগ করুন</h2>
-      <label>পণ্যের নাম</label>
-      <input type="text" id="prod-name" placeholder="যেমন: প্রিমিয়াম পাঞ্জাবি">
-      <label>সাপ্লায়ারের দাম (টাকা)</label>
-      <input type="number" id="prod-price" placeholder="যেমন: 800">
-      <label>লাভ (খালি রাখলে ২০০৳ যোগ হবে)</label>
-      <input type="number" id="prod-profit" placeholder="200">
-      <label>সাইজ ও কালার</label>
-      <input type="text" id="prod-variant" placeholder="যেমন: M, L, XL | কালো, সাদা">
+      <label>পণ্যের নাম</label><input type="text" id="prod-name" placeholder="পণ্যের নাম">
+      <label>সাপ্লায়ারের দাম</label><input type="number" id="prod-price" placeholder="যেমন: 800">
+      <label>লাভ (খালি রাখলে ২০০৳)</label><input type="number" id="prod-profit" placeholder="200">
+      <label>সাইজ ও কালার</label><input type="text" id="prod-variant" placeholder="M, L, XL | কালো">
       <button class="btn" onclick="addProduct()">পণ্য সেভ করুন</button>
     </div>
-    <div class="card">
-      <h2>সংরক্ষিত পণ্যের তালিকা</h2>
-      <div id="product-list">কোনো পণ্য যোগ করা হয়নি।</div>
-    </div>
+    <div class="card"><h2>সংরক্ষিত পণ্য</h2><div id="product-list">কোনো পণ্য নেই।</div></div>
   </div>
 
-  <!-- ৩. অর্ডার ও সাপ্লায়ার লিস্ট (Orders) -->
+  <!-- ৪. অর্ডার -->
   <div id="tab-orders" class="tab-section">
     <div class="card">
       <h2>নতুন অর্ডার এন্ট্রি</h2>
-      <label>কাস্টমারের নাম</label>
-      <input type="text" id="ord-name" placeholder="কাস্টমারের পুরো নাম">
-      <label>মোবাইল নম্বর (১১ ডিজিট)</label>
-      <input type="tel" id="ord-phone" placeholder="017XXXXXXXX">
-      <label>সম্পূর্ণ ঠিকানা</label>
-      <input type="text" id="ord-address" placeholder="বাসা, রোড, থানা, জেলা">
-      <label>পণ্যের নাম, সাইজ ও কালার</label>
-      <input type="text" id="ord-product" placeholder="যেমন: প্রিমিয়াম পাঞ্জাবি (L, কালো)">
-      <label>সাপ্লায়ারের দাম (টাকা)</label>
-      <input type="number" id="ord-cost" placeholder="যেমন: 800">
+      <label>কাস্টমারের নাম</label><input type="text" id="ord-name" placeholder="নাম">
+      <label>মোবাইল নম্বর</label><input type="tel" id="ord-phone" placeholder="017XXXXXXXX">
+      <label>ঠিকানা</label><input type="text" id="ord-address" placeholder="সম্পূর্ণ ঠিকানা">
+      <label>পণ্য, সাইজ ও কালার</label><input type="text" id="ord-product" placeholder="পণ্যের বিবরণ">
+      <label>সাপ্লায়ারের দাম</label><input type="number" id="ord-cost" placeholder="800">
       <label>ডেলিভারি চার্জ</label>
-      <select id="ord-delivery">
-        <option value="60">ঢাকার ভেতরে (৬০৳)</option>
-        <option value="120">ঢাকার বাইরে (১২০৳)</option>
-      </select>
-      <button class="btn" onclick="addOrder()">অর্ডার সংরক্ষণ করুন (+২০০৳ লাভসহ)</button>
+      <select id="ord-delivery"><option value="60">ঢাকা (৬০৳)</option><option value="120">বাইরে (১২০৳)</option></select>
+      <button class="btn" onclick="addOrder()">অর্ডার সেভ করুন</button>
     </div>
-
-    <div class="card">
-      <h2>অর্ডার তালিকা (মালিকের অনুমোদন)</h2>
-      <div id="order-list">কোনো অর্ডার নেই।</div>
-    </div>
+    <div class="card"><h2>অর্ডার তালিকা</h2><div id="order-list">কোনো অর্ডার নেই।</div></div>
   </div>
 
-  <!-- ৪. কাস্টমার স্ক্যাম ও ফ্রড চেকার (১৬ নম্বর পয়েন্ট) -->
+  <!-- ৫. স্ক্যাম চেক -->
   <div id="tab-fraud" class="tab-section">
     <div class="card">
       <h2>🛡️ কাস্টমার স্ক্যাম ও পার্সেল চেকার</h2>
-      <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">কাস্টমারের মোবাইল নম্বর দিয়ে আগের পার্সেল রিসিভ ও ফেরত দেওয়ার ইতিহাস যাচাই করুন।</p>
-      <label>কাস্টমারের মোবাইল নম্বর</label>
-      <input type="tel" id="fraud-phone" placeholder="017XXXXXXXX">
-      <button class="btn" onclick="checkFraud()">স্ক্যাম ইতিহাস যাচাই করুন</button>
-      <div id="fraud-result" style="margin-top: 14px;"></div>
+      <label>মোবাইল নম্বর</label><input type="tel" id="fraud-phone" placeholder="017XXXXXXXX">
+      <button class="btn" onclick="checkFraud()">যাচাই করুন</button>
+      <div id="fraud-result" style="margin-top: 12px;"></div>
     </div>
   </div>
 
-  <!-- ৫. সেটিংস ও নিয়ন্ত্রণ -->
+  <!-- ৬. সেটিংস -->
   <div id="tab-settings" class="tab-section">
     <div class="card">
-      <h2>ব্যবসার সেটিংস ও API</h2>
+      <h2>⚙️ অটোমেশন ও API সেটিংস</h2>
+      <label>Google Gemini API Key (বাংলা AI-এর জন্য)</label>
+      <input type="text" id="set-gemini-key" placeholder="AIzaSy... বা AQ.Ab8...">
+      <label>Make.com Webhook URL (সন্ধ্যা ৭:৩০ ফেসবুক পোস্টের জন্য)</label>
+      <input type="text" id="set-make-url" placeholder="Make.com Webhook Link">
+      <label>BD Courier Fraud API Key</label>
+      <input type="text" id="set-fraud-key" placeholder="BD Courier API Key">
       <label>ডিফল্ট লাভ (টাকা)</label>
       <input type="number" id="set-profit" value="200">
-      <label>কুরিয়ার ফ্রড চেকার API Key (ঐচ্ছিক)</label>
-      <input type="text" id="set-fraud-key" placeholder="BD Courier API Key দিন">
-      <button class="btn" onclick="saveSettings()">সেটিংস সেভ করুন</button>
+      <button class="btn" onclick="saveSettings()">সব সেটিংস সেভ করুন</button>
     </div>
   </div>
 
 </div>
 
-<!-- নিচের মোবাইল অ্যাপ নেভিগেশন বার -->
 <nav class="bottom-nav">
-  <button class="nav-btn active" onclick="switchTab('dashboard', this)"><span class="icon">📊</span>ড্যাশবোর্ড</button>
+  <button class="nav-btn active" onclick="switchTab('dashboard', this)"><span class="icon">📊</span>হোম</button>
+  <button class="nav-btn" onclick="switchTab('ai', this)"><span class="icon">🤖</span>AI সহকারী</button>
   <button class="nav-btn" onclick="switchTab('products', this)"><span class="icon">📦</span>পণ্য</button>
   <button class="nav-btn" onclick="switchTab('orders', this)"><span class="icon">🛒</span>অর্ডার</button>
-  <button class="nav-btn" onclick="switchTab('fraud', this)"><span class="icon">🛡️</span>স্ক্যাম চেক</button>
+  <button class="nav-btn" onclick="switchTab('fraud', this)"><span class="icon">🛡️</span>স্ক্যাম</button>
   <button class="nav-btn" onclick="switchTab('settings', this)"><span class="icon">⚙️</span>সেটিংস</button>
 </nav>
 
 <script>
   let ADMIN_PASS = localStorage.getItem('barakah_pass') || '';
-
   async function api(url, method = 'GET', body = null) {
-    const opts = {
-      method,
-      headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASS }
-    };
+    const opts = { method, headers: { 'Content-Type': 'application/json', 'x-admin-password': ADMIN_PASS } };
     if (body) opts.body = JSON.stringify(body);
-    const res = await fetch(url, opts);
-    return res.json();
+    return (await fetch(url, opts)).json();
   }
-
   async function login() {
     const pass = document.getElementById('admin-pass').value;
-    const res = await fetch('/api/login', {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ password: pass })
-    });
-    const data = await res.json();
-    if (data.success) {
-      ADMIN_PASS = pass;
-      localStorage.setItem('barakah_pass', pass);
-      document.getElementById('login-screen').style.display = 'none';
-      loadAllData();
-    } else {
-      document.getElementById('login-error').innerText = data.message || 'ভুল পাসওয়ার্ড!';
-    }
+    const data = await (await fetch('/api/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ password: pass }) })).json();
+    if (data.success) { ADMIN_PASS = pass; localStorage.setItem('barakah_pass', pass); document.getElementById('login-screen').style.display = 'none'; loadAllData(); }
+    else document.getElementById('login-error').innerText = data.message || 'ভুল পাসওয়ার্ড!';
   }
-
-  if (ADMIN_PASS) {
-    document.getElementById('login-screen').style.display = 'none';
-    loadAllData();
-  }
-
+  if (ADMIN_PASS) { document.getElementById('login-screen').style.display = 'none'; loadAllData(); }
   function switchTab(tabId, btn) {
     document.querySelectorAll('.tab-section').forEach(el => el.classList.remove('active'));
     document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
-    document.getElementById('tab-' + tabId).classList.add('active');
-    btn.classList.add('active');
-    loadAllData();
+    document.getElementById('tab-' + tabId).classList.add('active'); btn.classList.add('active'); loadAllData();
   }
-
   function calculateQuickPrice() {
-    const cost = Number(document.getElementById('calc-cost').value || 0);
-    const profit = Number(document.getElementById('calc-profit').value || 0);
-    const delivery = Number(document.getElementById('calc-delivery').value || 0);
-    document.getElementById('calc-result').innerText = '৳ ' + (cost + profit + delivery);
+    const c = Number(document.getElementById('calc-cost').value || 0);
+    const p = Number(document.getElementById('calc-profit').value || 0);
+    const d = Number(document.getElementById('calc-delivery').value || 0);
+    document.getElementById('calc-result').innerText = '৳ ' + (c + p + d);
   }
-
   async function loadAllData() {
     const dash = await api('/api/dashboard');
-    if (dash.error) {
-      document.getElementById('login-screen').style.display = 'flex';
-      return;
-    }
+    if (dash.error) { document.getElementById('login-screen').style.display = 'flex'; return; }
     document.getElementById('stat-orders').innerText = dash.totalOrders;
     document.getElementById('stat-pending').innerText = dash.pendingOrders;
     document.getElementById('stat-sales').innerText = '৳ ' + dash.totalSales;
     document.getElementById('stat-profit').innerText = '৳ ' + dash.totalProfit;
-
+    if (dash.settings) {
+      document.getElementById('set-gemini-key').value = dash.settings.geminiApiKey || '';
+      document.getElementById('set-make-url').value = dash.settings.makeWebhookUrl || '';
+      document.getElementById('set-fraud-key').value = dash.settings.fraudApiKey || '';
+    }
     const products = await api('/api/products');
-    const prodHtml = products.length ? products.map(p => `
-      <div class="item-row">
-        <strong style="color: var(--gold);">${p.name}</strong> <small>(${p.code})</small><br>
-        <small>সাপ্লায়ার: ৳${p.supplierPrice} | লাভ: ৳${p.profit} | <b>বিক্রয়: ৳${p.sellingPrice}</b></small><br>
-        <small style="color: var(--text-muted);">ভ্যারিয়েন্ট: ${p.sizes}</small>
-      </div>
-    `).join('') : 'কোনো পণ্য যোগ করা হয়নি।';
-    document.getElementById('product-list').innerHTML = prodHtml;
-
+    document.getElementById('product-list').innerHTML = products.length ? products.map(p => `<div class="item-row"><strong style="color:var(--gold);">${p.name}</strong><br><small>সাপ্লায়ার: ৳${p.supplierPrice} | <b>বিক্রয়: ৳${p.sellingPrice}</b></small></div>`).join('') : 'কোনো পণ্য নেই।';
     const orders = await api('/api/orders');
-    const ordHtml = orders.length ? orders.map(o => `
-      <div class="item-row">
-        <div style="display:flex; justify-content:space-between;">
-          <strong>${o.customerName} (${o.phone})</strong>
-          <span class="badge badge-${o.status.toLowerCase()}">${o.status}</span>
-        </div>
-        ${o.isDuplicate ? '<small style="color:var(--red);">⚠️ সতর্কতা: একই নম্বরে ডুপ্লিকেট অর্ডার!</small><br>' : ''}
-        <small>পণ্য: ${o.productName}</small><br>
-        <small>ঠিকানা: ${o.address}</small><br>
-        <small>মোট বিল: <b>৳${o.totalPrice}</b> (লাভ: ৳${o.profit})</small><br>
-        <div style="margin-top:6px;">
-          <button class="btn btn-sm btn-green" onclick="updateOrder('${o.id}', 'Confirmed')">অনুমোদন (Confirm)</button>
-          <button class="btn btn-sm btn-red" onclick="updateOrder('${o.id}', 'Cancelled')">বাতিল (Cancel)</button>
-        </div>
-      </div>
-    `).join('') : 'কোনো অর্ডার নেই।';
-    document.getElementById('order-list').innerHTML = ordHtml;
+    document.getElementById('order-list').innerHTML = orders.length ? orders.map(o => `<div class="item-row"><strong>${o.customerName} (${o.phone})</strong> - <span style="color:var(--gold);">${o.status}</span><br><small>${o.productName} | বিল: ৳${o.totalPrice}</small><br><button class="btn btn-sm btn-green" onclick="updateOrder('${o.id}','Confirmed')">Confirm</button> <button class="btn btn-sm btn-red" onclick="updateOrder('${o.id}','Cancelled')">Cancel</button></div>`).join('') : 'কোনো অর্ডার নেই।';
+    const posts = await api('/api/auto-posts');
+    document.getElementById('auto-post-list').innerHTML = posts.length ? posts.map(p => `<div class="item-row"><strong style="color:var(--gold);">${p.product}</strong> <small>(${p.time})</small><p style="font-size:12px; margin-top:5px; white-space:pre-wrap;">${p.caption}</p></div>`).join('') : 'এখনো কোনো অটো-পোস্ট তৈরি হয়নি।';
   }
-
+  async function runAutoNow() {
+    document.getElementById('auto-status').innerText = 'Shop Bazar BD থেকে পণ্য আনা ও পোস্ট তৈরি হচ্ছে...';
+    const res = await fetch('/api/auto-730');
+    const data = await res.json();
+    document.getElementById('auto-status').innerHTML = data.success ? `<span style="color:var(--green);">✅ সফল! পণ্য: ${data.product}</span>` : 'আগে অন্তত ১টি পণ্য যোগ করুন।';
+    loadAllData();
+  }
+  async function askAI() {
+    const prompt = document.getElementById('ai-prompt').value;
+    if (!prompt) return;
+    const box = document.getElementById('ai-reply');
+    box.style.display = 'block'; box.innerText = 'AI উত্তর তৈরি করছে...';
+    const res = await api('/api/ai-chat', 'POST', { prompt });
+    box.innerText = res.reply;
+  }
   async function addProduct() {
     const name = document.getElementById('prod-name').value;
     const supplierPrice = document.getElementById('prod-price').value;
     const customProfit = document.getElementById('prod-profit').value;
     const sizes = document.getElementById('prod-variant').value;
-    if (!name || !supplierPrice) return alert('পণ্যের নাম ও দাম দিন!');
+    if (!name || !supplierPrice) return alert('নাম ও দাম দিন!');
     await api('/api/products', 'POST', { name, supplierPrice, customProfit, sizes });
-    alert('পণ্য সংরক্ষিত হয়েছে!');
-    loadAllData();
+    alert('পণ্য সেভ হয়েছে!'); loadAllData();
   }
-
   async function addOrder() {
     const customerName = document.getElementById('ord-name').value;
     const phone = document.getElementById('ord-phone').value;
@@ -382,48 +279,31 @@
     const productName = document.getElementById('ord-product').value;
     const supplierPrice = document.getElementById('ord-cost').value;
     const deliveryCharge = document.getElementById('ord-delivery').value;
-    if (!customerName || !phone || !supplierPrice) return alert('কাস্টমারের নাম, নম্বর ও দাম দিন!');
-    const res = await api('/api/orders', 'POST', { customerName, phone, address, productName, supplierPrice, deliveryCharge });
-    if (res.isDuplicate) alert('⚠️ সতর্কতা: এই কাস্টমারের একই পণ্যের অর্ডার আগে থেকেই রয়েছে!');
-    else alert('অর্ডার সংরক্ষিত হয়েছে!');
-    loadAllData();
+    if (!customerName || !phone || !supplierPrice) return alert('সব তথ্য দিন!');
+    await api('/api/orders', 'POST', { customerName, phone, address, productName, supplierPrice, deliveryCharge });
+    alert('অর্ডার সেভ হয়েছে!'); loadAllData();
   }
-
-  async function updateOrder(id, status) {
-    await api('/api/orders/' + id, 'PUT', { status });
-    loadAllData();
-  }
-
+  async function updateOrder(id, status) { await api('/api/orders/' + id, 'PUT', { status }); loadAllData(); }
   async function checkFraud() {
     const phone = document.getElementById('fraud-phone').value;
-    if (!phone) return alert('মোবাইল নম্বর লিখুন!');
-    document.getElementById('fraud-result').innerHTML = 'যাচাই করা হচ্ছে...';
+    if (!phone) return;
     const res = await api('/api/fraud-check', 'POST', { phone });
-    document.getElementById('fraud-result').innerHTML = `
-      <div class="item-row" style="border-color: var(--gold);">
-        <strong style="color: var(--gold);">নম্বর: ${phone}</strong><br>
-        <p style="margin-top:6px; font-size:13px;">আপনার দোকানে মোট অর্ডার: <b>${res.local.total}</b></p>
-        <p style="font-size:13px; color:var(--green);">সফল ডেলিভারি: <b>${res.local.delivered}</b></p>
-        <p style="font-size:13px; color:var(--red);">বাতিল/ফেরত: <b>${res.local.cancelled}</b></p>
-        <small style="color:var(--text-muted); display:block; margin-top:6px;">${res.message}</small>
-      </div>
-    `;
+    document.getElementById('fraud-result').innerHTML = `<div class="item-row"><strong>${phone}</strong><br>মোট: ${res.local.total} | সফল: ${res.local.delivered} | বাতিল: ${res.local.cancelled}<br><small>${res.message}</small></div>`;
   }
-
   async function saveSettings() {
-    const defaultProfit = Number(document.getElementById('set-profit').value || 200);
-    const fraudApiKey = document.getElementById('set-fraud-key').value;
-    await api('/api/settings', 'POST', { defaultProfit, fraudApiKey });
-    alert('সেটিংস সেভ হয়েছে!');
+    await api('/api/settings', 'POST', {
+      geminiApiKey: document.getElementById('set-gemini-key').value,
+      makeWebhookUrl: document.getElementById('set-make-url').value,
+      fraudApiKey: document.getElementById('set-fraud-key').value,
+      defaultProfit: Number(document.getElementById('set-profit').value || 200)
+    });
+    alert('সব সেটিংস সেভ হয়েছে!');
   }
-
   async function downloadBackup() {
     const data = await api('/api/backup');
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
     const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'barakah-ai-backup.json';
-    a.click();
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    a.download = 'barakah-ai-backup.json'; a.click();
   }
 </script>
 </body>
