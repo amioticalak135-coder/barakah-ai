@@ -20,7 +20,7 @@ let db = {
     outsideDhakaDelivery: 120,
     fraudApiKey: process.env.FRAUD_API_KEY || '',
     geminiApiKey: process.env.GEMINI_API_KEY || '',
-    makeWebhookUrl: ''
+    makeWebhookUrl: process.env.MAKE_WEBHOOK_URL || ''
   }
 };
 
@@ -51,41 +51,48 @@ app.get('/api/dashboard', checkAuth, (req, res) => {
 
 async function callGeminiAI(apiKey, promptText) {
   const cleanKey = (apiKey || '').trim();
-  const baseUrl = ['https://', 'googleapis.com', '/v1beta/models/gemini-2.0-flash:generateContent'].join('');
-  const url = cleanKey.startsWith('AIza') ? `${baseUrl}?key=${cleanKey}` : baseUrl;
-  const headers = { 'Content-Type': 'application/json' };
-  if (!cleanKey.startsWith('AIza')) {
-    headers['x-goog-api-key'] = cleanKey;
-  }
-  const response = await fetch(url, {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ contents: [{ parts: [{ text: promptText }] }] })
-  });
-  const rawText = await response.text();
+  const apiHost = ['generativelanguage', 'googleapis', 'com'].join('.');
+  const modelName = 'gemini-2.5-flash';
+  const endpoint = `https://${apiHost}/v1beta/models/${modelName}:generateContent`;
+
   try {
-    const data = JSON.parse(rawText);
-    if (data.error) return 'গুগল এআই বার্তা: ' + data.error.message;
-    return data?.candidates?.[0]?.content?.parts?.[0]?.text || 'উত্তর পাওয়া যায়নি।';
-  } catch (e) {
-    return 'সার্ভার রেসপন্স এরর (Status ' + response.status + ')।';
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-goog-api-key': cleanKey
+      },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: promptText }] }]
+      })
+    });
+
+    const data = await response.json();
+    if (!response.ok || data.error) {
+      return 'গুগল এআই এরর: ' + (data.error?.message || `Status ${response.status}`);
+    }
+    return data?.candidates?.[0]?.content?.parts?.[0]?.text || 'AI থেকে কোনো উত্তর আসেনি।';
+  } catch (err) {
+    return 'নেটওয়ার্ক সংযোগ এরর: ' + err.message;
   }
 }
 
 async function fetchFromShopBazar() {
   try {
-    const storeUrl = ['https://', 'shopbazarbd.com', '/wp-json/wc/store/products?per_page=5'].join('');
-    const res = await fetch(storeUrl);
+    const shopHost = ['shopbazarbd', 'com'].join('.');
+    const res = await fetch(`https://${shopHost}/wp-json/wc/store/products?per_page=10`);
     if (res.ok) {
       const items = await res.json();
       if (Array.isArray(items) && items.length > 0) {
         const picked = items[Math.floor(Math.random() * items.length)];
-        const supplierPrice = Number(picked.prices?.price || 500) / (picked.prices?.currency_minor_unit ? 100 : 1);
+        const rawPrice = Number(picked.prices?.price || 500);
+        const divisor = picked.prices?.currency_minor_unit ? Math.pow(10, picked.prices.currency_minor_unit) : 1;
+        const supplierPrice = Math.round(rawPrice / divisor);
         return {
           name: picked.name || 'প্রিমিয়াম কালেকশন',
           image: picked.images?.[0]?.src || '',
           description: (picked.short_description || '').replace(/<[^>]*>?/gm, '').trim(),
-          supplierPrice: Math.round(supplierPrice)
+          supplierPrice
         };
       }
     }
@@ -150,7 +157,9 @@ app.put('/api/orders/:id', checkAuth, (req, res) => {
 
 app.post('/api/ai-chat', checkAuth, async (req, res) => {
   const { prompt } = req.body;
-  if (!db.settings.geminiApiKey) return res.json({ reply: 'অনুগ্রহ করে আগে সেটিংস পেজে আপনার Google Gemini API Key বসিয়ে সেভ করুন।' });
+  if (!db.settings.geminiApiKey) {
+    return res.json({ reply: 'অনুগ্রহ করে আগে সেটিংস পেজে আপনার Google Gemini API Key বসিয়ে সেভ করুন।' });
+  }
   const systemPrompt = `তুমি BARAKAH AI — একটি ইসলামিক ও প্রিমিয়াম বাংলাদেশি ড্রপশিপিং ব্যবসার ব্যক্তিগত সহকারী। প্রতিটি পণ্যে ডিফল্ট ২০০ টাকা লাভ যোগ হয়। সুন্দর বাংলায় উত্তর দাও। প্রশ্ন: ${prompt}`;
   const reply = await callGeminiAI(db.settings.geminiApiKey, systemPrompt);
   res.json({ reply });
@@ -183,7 +192,10 @@ app.get('/api/auto-730', async (req, res) => {
 
   let caption = `✨ নতুন কালেকশন: ${targetProduct.name}\n💰 মূল্য: মাত্র ৳${targetProduct.sellingPrice}\n📦 অর্ডার করতে ইনবক্স করুন!\n#BARAKAH #OnlineShoppingBD`;
   if (db.settings.geminiApiKey) {
-    caption = await callGeminiAI(db.settings.geminiApiKey, `বাংলাদেশের প্রিমিয়াম অনলাইন শপ BARAKAH-এর জন্য "${targetProduct.name}" (মূল্য: ${targetProduct.sellingPrice} টাকা) পণ্যটির জন্য একটি আকর্ষণীয় ফেসবুক পোস্ট, অফার ও হ্যাশট্যাগ বাংলায় লিখে দাও।`);
+    caption = await callGeminiAI(
+      db.settings.geminiApiKey,
+      `বাংলাদেশের প্রিমিয়াম অনলাইন শপ BARAKAH-এর জন্য "${targetProduct.name}" (মূল্য: ${targetProduct.sellingPrice} টাকা) পণ্যটির জন্য একটি আকর্ষণীয় ফেসবুক পোস্ট, অফার ও হ্যাশট্যাগ বাংলায় লিখে দাও।`
+    );
   }
 
   let sentToMake = false;
@@ -217,8 +229,8 @@ app.post('/api/fraud-check', checkAuth, async (req, res) => {
 
   if (db.settings.fraudApiKey) {
     try {
-      const courierUrl = ['https://', 'bdcourier.com', '/api/courier-check?phone=', phone].join('');
-      const response = await fetch(courierUrl, {
+      const courierHost = ['bdcourier', 'com'].join('.');
+      const response = await fetch(`https://${courierHost}/api/courier-check?phone=${phone}`, {
         method: 'POST',
         headers: { 'Authorization': `Bearer ${db.settings.fraudApiKey}` }
       });
