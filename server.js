@@ -364,7 +364,7 @@ app.put('/api/orders/:id', checkAuth, (req, res) => {
   }
 });
 
-// বাংলা AI সহকারী
+// বাংলা AI সহকারী — নতুন সালাম নিয়ম
 app.post('/api/ai-chat', checkAuth, async (req, res) => {
   const { prompt } = req.body;
 
@@ -374,8 +374,27 @@ app.post('/api/ai-chat', checkAuth, async (req, res) => {
     });
   }
 
-  const systemPrompt =
-    `তুমি BARAKAH AI — একটি ইসলামিক ও প্রিমিয়াম বাংলাদেশি ড্রপশিপিং ব্যবসার ব্যক্তিগত সহকারী। প্রতিটি পণ্যে ডিফল্ট ${db.settings.defaultProfit} টাকা লাভ যোগ হয়। সুন্দর বাংলায় উত্তর দাও। প্রশ্ন: ${prompt}`;
+  const systemPrompt = `
+তুমি BARAKAH AI — একটি ইসলামিক ও প্রিমিয়াম
+বাংলাদেশি ড্রপশিপিং ব্যবসার ব্যক্তিগত সহকারী।
+
+সালামের নিয়ম:
+১. ব্যবহারকারী সালাম না দিলে সালামের উত্তর দেবে না।
+২. ব্যবহারকারী সালাম দিলে শুধু একবার উত্তর দেবে।
+৩. সাধারণ প্রশ্নের শুরুতে নিজে থেকে সালাম দেবে না।
+৪. প্রতিটি উত্তরে সালাম পুনরাবৃত্তি করবে না।
+৫. আগের সালামের কারণে নতুন উত্তরে সালাম দেবে না।
+৬. ব্যবহারকারী সালাম না দিলে সরাসরি প্রশ্নের উত্তর দেবে।
+
+ব্যবসার নিয়ম:
+- প্রতিটি পণ্যে ডিফল্ট ${db.settings.defaultProfit} টাকা লাভ যোগ হয়।
+- সুন্দর, স্বাভাবিক বাংলায় উত্তর দেবে।
+- সরাসরি প্রশ্নের উত্তর দেবে।
+- অপ্রয়োজনীয় কথা বলবে না।
+- ব্যবসার কাজে সাহায্য করবে।
+
+ব্যবহারকারীর প্রশ্ন: ${prompt}
+`;
 
   const reply = await callGeminiAI(
     db.settings.geminiApiKey,
@@ -428,7 +447,7 @@ app.get('/api/auto-730', checkAuth, async (req, res) => {
   if (db.settings.geminiApiKey) {
     caption = await callGeminiAI(
       db.settings.geminiApiKey,
-      `বাংলাদেশের প্রিমিয়াম অনলাইন শপ BARAKAH-এর জন্য "${targetProduct.name}" (মূল্য: ${targetProduct.sellingPrice} টাকা) পণ্যটির জন্য একটি আকর্ষণীয় ফেসবুক পোস্ট ও হ্যাশট্যাগ বাংলায় লিখে দাও।`
+      `বাংলাদেশের প্রিমিয়াম অনলাইন শপ BARAKAH-এর জন্য "${targetProduct.name}" (মূল্য: ${targetProduct.sellingPrice} টাকা) পণ্যটির জন্য একটি আকর্ষণীয় ফেসবুক পোস্ট ও হ্যাশট্যাগ বাংলায় লিখে দাও। সালাম দেওয়ার প্রয়োজন নেই।`
     );
   }
 
@@ -487,8 +506,8 @@ app.post('/api/fraud-check', checkAuth, async (req, res) => {
     o.status === 'Delivered' || o.status === 'Confirmed'
   ).length;
 
-  const localCancelled = localOrders.filter(
-    o => o.status === 'Cancelled'
+  const localCancelled = localOrders.filter(o =>
+    o.status === 'Cancelled'
   ).length;
 
   if (db.settings.fraudApiKey) {
