@@ -77,7 +77,7 @@ app.get('/api/dashboard', checkAuth, (req, res) => {
 
 async function callGeminiAI(apiKey, promptText) {
   const cleanKey = (apiKey || '').trim();
-  const modelName = 'gemini-2.5-flash';
+  const modelName = 'gemini-3.5-flash-lite';
   const endpoint =
     `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
 
