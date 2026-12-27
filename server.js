@@ -16,7 +16,7 @@ let db = {
   autoPosts: [],
   settings: {
     defaultProfit: 200,
-    insideDhakaDelivery: 60,
+    insideDhakaDelivery: 70,
     outsideDhakaDelivery: 120,
     fraudApiKey: process.env.FRAUD_API_KEY || '',
     geminiApiKey: process.env.GEMINI_API_KEY || '',
@@ -78,6 +78,7 @@ app.get('/api/dashboard', checkAuth, (req, res) => {
 async function callGeminiAI(apiKey, promptText) {
   const cleanKey = (apiKey || '').trim();
   const modelName = 'gemini-3.5-flash-lite';
+
   const endpoint =
     `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent`;
 
@@ -373,7 +374,8 @@ app.post('/api/ai-chat', checkAuth, async (req, res) => {
     });
   }
 
-  const systemPrompt = `তুমি BARAKAH AI — একটি ইসলামিক ও প্রিমিয়াম বাংলাদেশি ড্রপশিপিং ব্যবসার ব্যক্তিগত সহকারী। প্রতিটি পণ্যে ডিফল্ট ২০০ টাকা লাভ যোগ হয়। সুন্দর বাংলায় উত্তর দাও। প্রশ্ন: ${prompt}`;
+  const systemPrompt =
+    `তুমি BARAKAH AI — একটি ইসলামিক ও প্রিমিয়াম বাংলাদেশি ড্রপশিপিং ব্যবসার ব্যক্তিগত সহকারী। প্রতিটি পণ্যে ডিফল্ট ${db.settings.defaultProfit} টাকা লাভ যোগ হয়। সুন্দর বাংলায় উত্তর দাও। প্রশ্ন: ${prompt}`;
 
   const reply = await callGeminiAI(
     db.settings.geminiApiKey,
@@ -395,7 +397,8 @@ app.get('/api/auto-730', checkAuth, async (req, res) => {
     targetProduct = {
       id: Date.now().toString(),
       name: fetched.name,
-      code: 'BRK-' + Math.floor(1000 + Math.random() * 9000),
+      code: 'BRK-' +
+        Math.floor(1000 + Math.random() * 9000),
       supplierPrice: fetched.supplierPrice,
       profit: db.settings.defaultProfit,
       sellingPrice,
@@ -425,7 +428,7 @@ app.get('/api/auto-730', checkAuth, async (req, res) => {
   if (db.settings.geminiApiKey) {
     caption = await callGeminiAI(
       db.settings.geminiApiKey,
-      `বাংলাদেশের প্রিমিয়াম অনলাইন শপ BARAKAH-এর জন্য "${targetProduct.name}" (মূল্য: ${targetProduct.sellingPrice} টাকা) পণ্যটির জন্য একটি আকর্ষণীয় ফেসবুক পোস্ট, অফার ও হ্যাশট্যাগ বাংলায় লিখে দাও।`
+      `বাংলাদেশের প্রিমিয়াম অনলাইন শপ BARAKAH-এর জন্য "${targetProduct.name}" (মূল্য: ${targetProduct.sellingPrice} টাকা) পণ্যটির জন্য একটি আকর্ষণীয় ফেসবুক পোস্ট ও হ্যাশট্যাগ বাংলায় লিখে দাও।`
     );
   }
 
