@@ -31,7 +31,7 @@ const checkAuth = (req, res, next) => {
     next();
   } else {
     res.status(401).json({
-      error: 'অনুমোদিত পাসওয়ার্ড দিন'
+      error: 'অনুমোদিত পাসওয়ার্ড দিন'
     });
   }
 };
@@ -47,7 +47,7 @@ app.post('/api/login', (req, res) => {
   } else {
     res.status(401).json({
       success: false,
-      message: 'ভুল পাসওয়ার্ড!'
+      message: 'ভুল পাসওয়ার্ড!'
     });
   }
 });
@@ -107,7 +107,7 @@ async function callGeminiAI(apiKey, promptText) {
       || 'AI থেকে কোনো উত্তর আসেনি।';
 
   } catch (err) {
-    return 'নেটওয়ার্ক সংযোগ এরর: ' + err.message;
+    return 'নেটওয়ার্ক সংযোগ এরর: ' + err.message;
   }
 }
 
@@ -132,7 +132,7 @@ async function fetchFromShopBazar() {
           : 1;
 
         return {
-          name: picked.name || 'প্রিমিয়াম কালেকশন',
+          name: picked.name || 'প্রিমিয়াম কালেকশন',
           image: picked.images?.[0]?.src || '',
           description: (picked.short_description || '')
             .replace(/<[^>]*>?/gm, '').trim(),
@@ -224,7 +224,7 @@ app.put('/api/products/:id', checkAuth, (req, res) => {
 
   if (!product) {
     return res.status(404).json({
-      error: 'পণ্য পাওয়া যায়নি'
+      error: 'পণ্য পাওয়া যায়নি'
     });
   }
 
@@ -279,7 +279,7 @@ app.delete('/api/products/:id', checkAuth, (req, res) => {
 
   if (index === -1) {
     return res.status(404).json({
-      error: 'পণ্য পাওয়া যায়নি'
+      error: 'পণ্য পাওয়া যায়নি'
     });
   }
 
@@ -287,7 +287,7 @@ app.delete('/api/products/:id', checkAuth, (req, res) => {
 
   res.json({
     success: true,
-    message: 'পণ্য ডিলিট হয়েছে'
+    message: 'পণ্য ডিলিট হয়েছে'
   });
 });
 
@@ -359,12 +359,12 @@ app.put('/api/orders/:id', checkAuth, (req, res) => {
     res.json({ success: true, order });
   } else {
     res.status(404).json({
-      error: 'অর্ডার পাওয়া যায়নি'
+      error: 'অর্ডার পাওয়া যায়নি'
     });
   }
 });
 
-// বাংলা AI সহকারী — নতুন সালাম নিয়ম
+// বাংলা AI সহকারী — নতুন সালাম নিয়ম
 app.post('/api/ai-chat', checkAuth, async (req, res) => {
   const { prompt } = req.body;
 
@@ -375,10 +375,10 @@ app.post('/api/ai-chat', checkAuth, async (req, res) => {
   }
 
   const systemPrompt = `
-তুমি BARAKAH AI — একটি ইসলামিক ও প্রিমিয়াম
+তুমি BARAKAH AI — একটি ইসলামিক ও প্রিমিয়াম
 বাংলাদেশি ড্রপশিপিং ব্যবসার ব্যক্তিগত সহকারী।
 
-সালামের নিয়ম:
+সালামের নিয়ম:
 ১. ব্যবহারকারী সালাম না দিলে সালামের উত্তর দেবে না।
 ২. ব্যবহারকারী সালাম দিলে শুধু একবার উত্তর দেবে।
 ৩. সাধারণ প্রশ্নের শুরুতে নিজে থেকে সালাম দেবে না।
@@ -386,12 +386,11 @@ app.post('/api/ai-chat', checkAuth, async (req, res) => {
 ৫. আগের সালামের কারণে নতুন উত্তরে সালাম দেবে না।
 ৬. ব্যবহারকারী সালাম না দিলে সরাসরি প্রশ্নের উত্তর দেবে।
 
-ব্যবসার নিয়ম:
-- প্রতিটি পণ্যে ডিফল্ট ${db.settings.defaultProfit} টাকা লাভ যোগ হয়।
-- সুন্দর, স্বাভাবিক বাংলায় উত্তর দেবে।
+ব্যবসার নিয়ম:
+- প্রতিটি পণ্যে ডিফল্ট ${db.settings.defaultProfit} টাকা লাভ যোগ হয়।
+- সুন্দর, স্বাভাবিক বাংলায় উত্তর দেবে।
 - সরাসরি প্রশ্নের উত্তর দেবে।
-- অপ্রয়োজনীয় কথা বলবে না।
-- ব্যবসার কাজে সাহায্য করবে।
+- অপ্রয়োজনীয় কথা বলবে না।
 
 ব্যবহারকারীর প্রশ্ন: ${prompt}
 `;
@@ -447,7 +446,7 @@ app.get('/api/auto-730', checkAuth, async (req, res) => {
   if (db.settings.geminiApiKey) {
     caption = await callGeminiAI(
       db.settings.geminiApiKey,
-      `বাংলাদেশের প্রিমিয়াম অনলাইন শপ BARAKAH-এর জন্য "${targetProduct.name}" (মূল্য: ${targetProduct.sellingPrice} টাকা) পণ্যটির জন্য একটি আকর্ষণীয় ফেসবুক পোস্ট ও হ্যাশট্যাগ বাংলায় লিখে দাও। সালাম দেওয়ার প্রয়োজন নেই।`
+      `বাংলাদেশের প্রিমিয়াম অনলাইন শপ BARAKAH-এর জন্য "${targetProduct.name}" (মূল্য: ${targetProduct.sellingPrice} টাকা) পণ্যটির জন্য একটি আকর্ষণীয় ফেসবুক পোস্ট ও হ্যাশট্যাগ বাংলায় লিখে দাও। সালাম দেওয়ার প্রয়োজন নেই।`
     );
   }
 
@@ -494,7 +493,7 @@ app.get('/api/auto-posts', checkAuth, (req, res) => {
   res.json(db.autoPosts);
 });
 
-// কুরিয়ার যাচাই
+// কুরিয়ার যাচাই
 app.post('/api/fraud-check', checkAuth, async (req, res) => {
   const { phone } = req.body;
 
@@ -539,7 +538,7 @@ app.post('/api/fraud-check', checkAuth, async (req, res) => {
       });
 
     } catch (err) {
-      // স্থানীয় অর্ডারের হিসাব দেখাবে
+      // স্থানীয় অর্ডারের হিসাব দেখাবে
     }
   }
 
@@ -551,7 +550,7 @@ app.post('/api/fraud-check', checkAuth, async (req, res) => {
       delivered: localDelivered,
       cancelled: localCancelled
     },
-    message: 'স্থানীয় অর্ডারের হিসাব দেখানো হচ্ছে।'
+    message: 'স্থানীয় অর্ডারের হিসাব দেখানো হচ্ছে।'
   });
 });
 
